@@ -19,7 +19,7 @@
           Boot.</span></span>
     </h1>
 
-    <p class="lead" [appReveal]="500">
+    <p class="lead" data-ib-skip [appReveal]="500">
       Software engineer with <strong>4.5+ years</strong> building banking &amp; fintech applications. Engineer. Builder.
       Creator of <strong>Serotask</strong>.
     </p>
@@ -33,6 +33,10 @@
         </svg>
       </a>
       <a class="pill pill--ghost" href="#contact">Let's talk</a>
+      <button type="button" class="pill pill--tour" (click)="startTour()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" /></svg>
+        60-sec tour
+      </button>
     </div>
 
     <dl class="facts" [appReveal]="800">
@@ -51,7 +55,7 @@
     </dl>
   </div>
 
-  <div class="pcard">
+  <div class="pcard" data-ib-skip>
     <div class="rings" aria-hidden="true"><span></span><span></span><span></span></div>
 
     <div class="seal" aria-hidden="true">

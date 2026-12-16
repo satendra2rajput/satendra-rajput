@@ -35,18 +35,26 @@ export interface TimelineCompany extends TimelineBase {
 }
 
 /** A single position (e.g. a personal project) — no nested roles. `to` omitted = Present. */
+/** A product module / feature shown as a chip under a single-position timeline entry. */
+export interface TimelineModule {
+  label: string;
+  /** omit for a plain (non-clickable) chip */
+  href?: string;
+}
+
 export interface TimelineSingle extends TimelineBase {
   from: string;
   to?: string;
   role: string;
   text: string;
+  modules?: TimelineModule[];
 }
 
 export type TimelineEntry = TimelineCompany | TimelineSingle;
 
 export interface SeroTile {
   title: string;
-  /** e.g. '40+ tools' — omit for an entry that doesn't have a count (Resume Builder) */
+  /** e.g. '40+ tools' — omit for an entry that doesn't have a count (Canvas, QR Code) */
   count?: string;
   color: string;
   icon: IconPath[];
@@ -59,7 +67,8 @@ export interface SkillGroup {
 
 export interface Library {
   name: string;
-  version: string;
+  /** omit when the version isn't known — the card then simply shows no version badge */
+  version?: string;
   color: string;
   description: string;
   tags: string[];
@@ -85,14 +94,3 @@ export interface StatItem {
   value: string;
 }
 
-export interface BlogPost {
-  slug: string;
-  title: string;
-  /** 'YYYY-MM-DD' */
-  date: string;
-  readMins: number;
-  tag: string;
-  excerpt: string;
-  /** one string per paragraph */
-  body: string[];
-}

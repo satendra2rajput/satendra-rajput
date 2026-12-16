@@ -1,5 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Injectable, PLATFORM_ID, inject } from '@angular/core';
+import { FINISH_EVENT, GoalIntro, SKIP_NOW_EVENT } from './goal-intro';
+import { VisitorFlyer } from './visitor-flyer';
 
 /**
  * "Build the page live" intro — runs once, on a hard load of "/".
@@ -18,9 +20,18 @@ import { Injectable, PLATFORM_ID, inject } from '@angular/core';
  * The page is hidden by `html.ib-gate` (set by the inline script in index.html) until this
  * service has prepared everything, so there is no flash of finished content.
  * Skipped for: other routes, reduced-motion, browsers without the Highlight API.
+ *
+ * "Skip intro" does NOT jump to the finished page: the cursors keep working but in fast-forward
+ * (turbo), so the visitor still sees the page being built — just ~5x faster. A second click / Esc
+ * shows everything instantly. Turbo has a hard time cap, so it can never drag on.
  */
 
 const HL_NAME = 'ib-untyped';
+
+/** how much faster everything runs after "Skip intro" */
+const TURBO = 5;
+/** turbo never lasts longer than this — whatever is left is shown at once */
+const TURBO_MAX_MS = 3500;
 
 const CURSORS: ReadonlyArray<{ name: string; color: string }> = [
   { name: 'Satendra', color: '#2b59ff' },
@@ -64,6 +75,8 @@ interface Job {
   flat: string;
   /** rough duration at speed 1 (ms) — only used to pace the whole build */
   work: number;
+  /** part of the first screen (drives the progress fill on the skip button) */
+  first: boolean;
 }
 
 interface HighlightLike {
@@ -88,11 +101,14 @@ class Cursor {
   x = 0;
   y = 0;
   aborted = false;
+  /** time multiplier for the move in flight (raised by "Skip intro" so even a running move speeds up) */
+  rate = 1;
   private readonly el: HTMLElement;
 
   constructor(doc: Document, layer: HTMLElement, cfg: { name: string; color: string }, start: Point) {
     this.el = doc.createElement('div');
     this.el.className = 'ib-cur ptr';
+    this.el.setAttribute('aria-hidden', 'true');
     this.el.style.setProperty('--c', cfg.color);
     this.el.innerHTML =
       '<span class="ib-bar"></span>' +
@@ -122,9 +138,13 @@ class Cursor {
   async moveTo(get: () => Point, ms: number): Promise<void> {
     const sx = this.x;
     const sy = this.y;
-    const t0 = performance.now();
+    this.rate = 1;
+    let t = 0;
+    let last = performance.now();
     for (;;) {
-      const t = clamp((performance.now() - t0) / ms, 0, 1);
+      const now = performance.now();
+      t = clamp(t + ((now - last) * this.rate) / ms, 0, 1);
+      last = now;
       const e = ease(t);
       const g = get();
       this.set(sx + (g.x - sx) * e, sy + (g.y - sy) * e);
@@ -148,6 +168,11 @@ class PageBuilder {
   private finished = false;
   private speed = 1;
   private skipHidden = false;
+  private turbo = false;
+  private firstTotal = -1;
+  private firstDone = 0;
+  private hideTimer = 0;
+  private turboTimer = 0;
 
   private readonly boxByEl = new Map<Element, Job>();
   private readonly textByEl = new Map<Element, Job>();
@@ -159,13 +184,15 @@ class PageBuilder {
   private highlight!: HighlightLike;
   private layer!: HTMLElement;
   private skipBtn!: HTMLButtonElement;
+  private skipLabel!: HTMLElement;
   private pumpQueued = false;
   private watchdog = 0;
 
   private readonly onScroll = (): void => this.queuePump();
   private readonly onKey = (e: KeyboardEvent): void => {
-    if (e.key === 'Escape') this.finish();
+    if (e.key === 'Escape') this.skip();
   };
+  private readonly onSkipNow = (): void => this.finish();
 
   constructor(
     private readonly doc: Document,
@@ -195,6 +222,7 @@ class PageBuilder {
     window.addEventListener('scroll', this.onScroll, { passive: true, capture: true });
     window.addEventListener('resize', this.onScroll, { passive: true });
     window.addEventListener('keydown', this.onKey);
+    this.doc.addEventListener(SKIP_NOW_EVENT, this.onSkipNow);
     this.watchdog = window.setTimeout(() => this.finish(), 90_000);
 
     this.pump();
@@ -238,6 +266,7 @@ class PageBuilder {
       total: 0,
       flat: '',
       work: init.kind === 'box' ? 750 : 900,
+      first: false,
       ...init,
     };
     this.jobs.push(job);
@@ -350,8 +379,13 @@ class PageBuilder {
     this.skipBtn = doc.createElement('button');
     this.skipBtn.type = 'button';
     this.skipBtn.className = 'ib-skip';
-    this.skipBtn.textContent = 'Skip intro';
-    this.skipBtn.addEventListener('click', () => this.finish());
+    this.skipBtn.setAttribute('aria-label', 'Skip the intro animation');
+    this.skipBtn.innerHTML =
+      '<span class="ib-skip-fill" aria-hidden="true"></span>' +
+      '<span class="ib-skip-label">Skip intro</span>' +
+      '<kbd class="ib-skip-key" aria-hidden="true">Esc</kbd>';
+    this.skipLabel = this.skipBtn.querySelector('.ib-skip-label') as HTMLElement;
+    this.skipBtn.addEventListener('click', () => this.skip());
     this.layer.appendChild(this.skipBtn);
   }
 
@@ -378,12 +412,18 @@ class PageBuilder {
     const ready: Job[] = [];
     const remaining: Job[] = [];
     let work = 0;
+    let visibleCount = 0;
 
     for (const j of this.pending) {
       if (j.state !== 'pending') continue;
       const r = j.el.getBoundingClientRect();
-      const visible = (r.width > 0 || r.height > 0) && r.bottom > 0 && r.top < vh * 0.94 && r.right > 0 && r.left < vw;
-      if (visible) work += j.work; // counts jobs that are still waiting for a parent box too
+      const visible =
+        (r.width > 0 || r.height > 0) && r.bottom > 0 && r.top < vh * 0.94 && r.right > 0 && r.left < vw && this.inScrollBox(j.el, r);
+      if (visible) {
+        work += j.work; // counts jobs that are still waiting for a parent box too
+        visibleCount++;
+        if (this.firstTotal < 0) j.first = true;
+      }
       if (!visible || (j.dep && j.dep.state !== 'done')) {
         remaining.push(j);
         continue;
@@ -399,17 +439,88 @@ class PageBuilder {
     this.pending = remaining;
     this.ready = ready;
     // a lot of visible work → everyone types / draws faster, so the first screen is built in ~3 s
-    this.speed = clamp(work / (this.cursors.length * 2400), this.skipHidden ? 1 : 1.7, 4);
+    this.speed = this.turbo ? TURBO : clamp(work / (this.cursors.length * 2400), this.skipHidden ? 1 : 1.7, 4);
+    if (this.firstTotal < 0) this.firstTotal = visibleCount;
+    this.updateSkipButton(ready.length);
 
-    if (!this.skipHidden && this.running === 0 && ready.length === 0) {
-      this.skipHidden = true;
-      this.skipBtn.classList.add('gone');
+    // after "Skip intro": as soon as what is on screen has been built, show the rest and stop
+    if (this.turbo && this.running === 0 && ready.length === 0) {
+      this.finish();
+      return;
     }
     if (this.pending.length === 0 && this.running === 0) {
       this.finish();
       return;
     }
     this.wake();
+  }
+
+  /** Content inside a scroll box (the experience timeline) counts as on screen only while it is inside the box's visible area. */
+  private inScrollBox(el: HTMLElement, r: DOMRect): boolean {
+    const box = el.closest<HTMLElement>('.tl-scroll');
+    if (!box) return true;
+    const b = box.getBoundingClientRect();
+    return r.bottom > b.top && r.top < b.bottom - 8;
+  }
+
+  private markDone(job: Job): void {
+    job.state = 'done';
+    if (job.first) this.firstDone++;
+  }
+
+  /** Progress fill + visibility: the button comes back whenever new content starts building (e.g. on scroll). */
+  private updateSkipButton(readyCount: number): void {
+    const p = this.firstTotal > 0 ? clamp(this.firstDone / this.firstTotal, 0, 1) : 1;
+    this.skipBtn.style.setProperty('--p', p.toFixed(3));
+
+    const busy = this.running > 0 || readyCount > 0;
+    if (busy) {
+      window.clearTimeout(this.hideTimer);
+      this.hideTimer = 0;
+      this.skipBtn.classList.remove('gone');
+      return;
+    }
+    if (!this.skipHidden) this.skipHidden = true;
+    if (!this.hideTimer && !this.turbo) {
+      this.hideTimer = window.setTimeout(() => {
+        this.hideTimer = 0;
+        if (this.running === 0 && this.ready.length === 0) this.skipBtn.classList.add('gone');
+      }, 700);
+    }
+  }
+
+  /**
+   * "Skip intro" / Esc. First press: fast-forward — the cursors keep building, just much faster.
+   * Second press (or the time cap): show everything immediately.
+   */
+  skip(): void {
+    if (this.finished) return;
+    if (this.turbo) {
+      this.finish();
+      return;
+    }
+    this.turbo = true;
+    this.speed = TURBO;
+    window.clearTimeout(this.hideTimer);
+    this.hideTimer = 0;
+    this.turboTimer = window.setTimeout(() => this.finish(), TURBO_MAX_MS);
+
+    this.skipBtn.classList.add('fast');
+    this.skipBtn.classList.remove('gone');
+    this.skipBtn.setAttribute('aria-label', 'Skipping the intro — press again to show everything now');
+    this.skipBtn.title = 'Click again to show everything instantly';
+    this.skipLabel.textContent = 'Skipping…';
+
+    // moves and wipes that are already running catch up too, not only the ones that start later
+    for (const c of this.cursors) c.rate = TURBO;
+    for (const a of this.anims) {
+      try {
+        a.playbackRate = TURBO;
+      } catch {
+        /* harmless */
+      }
+    }
+    this.pump();
   }
 
   private wake(): void {
@@ -456,7 +567,7 @@ class PageBuilder {
       } catch {
         this.reveal(job);
       }
-      job.state = 'done';
+      this.markDone(job);
       this.running--;
       cur.mode('ptr');
       this.pump();
@@ -471,7 +582,7 @@ class PageBuilder {
   }
 
   private pop(job: Job): void {
-    job.state = 'done';
+    this.markDone(job);
     job.el.classList.remove('ib-h');
     const a = job.el.animate(
       [
@@ -636,14 +747,18 @@ class PageBuilder {
 
   /* ----------------------------------------------------------- finish */
 
-  /** Ends the intro (also the "Skip" button / Esc): everything left is shown at once. */
+  /** Ends the intro right now: everything left is shown at once (reached via a 2nd skip, the turbo cap, or when done). */
   finish(): void {
     if (this.finished) return;
     this.finished = true;
     window.clearTimeout(this.watchdog);
+    this.doc.dispatchEvent(new Event(FINISH_EVENT)); // hero bio / portrait rise jump to their final state too
+    window.clearTimeout(this.turboTimer);
+    window.clearTimeout(this.hideTimer);
     window.removeEventListener('scroll', this.onScroll, { capture: true });
     window.removeEventListener('resize', this.onScroll);
     window.removeEventListener('keydown', this.onKey);
+    this.doc.removeEventListener(SKIP_NOW_EVENT, this.onSkipNow);
 
     for (const a of this.anims) a.cancel();
     this.anims.clear();
@@ -655,6 +770,8 @@ class PageBuilder {
       c.aborted = true;
       c.show(false);
     }
+    this.skipBtn.style.setProperty('--p', '1');
+    this.skipBtn.disabled = true;
     this.skipBtn.classList.add('gone');
     this.wake();
     window.setTimeout(() => {
@@ -693,10 +810,28 @@ export class PageBuildService {
     await Promise.race([this.doc.fonts?.ready ?? Promise.resolve(), sleep(1200)]);
     if (!html.classList.contains('ib-gate') || !main.isConnected) return;
 
+    // 1. full-screen goal typing (the page stays hidden behind it)
+    const intro = new GoalIntro(this.doc);
+    let visitor = '';
+    try {
+      visitor = await intro.play();
+    } catch (err) {
+      console.error('Goal intro failed — continuing without it.', err);
+    }
+    if (!html.classList.contains('ib-gate') || !main.isConnected) {
+      intro.exit();
+      return;
+    }
+
+    // 2. prepare + show the page under the splash, slide the splash away, 3. photo rise + bio typing
     const roots = [this.doc.querySelector<HTMLElement>('header.nav'), main].filter((el): el is HTMLElement => !!el);
     try {
       new PageBuilder(this.doc, roots, main, win.Highlight, registry).run();
+      intro.exit();
+      intro.reveal();
+      new VisitorFlyer(this.doc).fly(visitor); // the visitor's name flies across the screen
     } catch (err) {
+      intro.exit();
       console.error('Page build intro failed — showing the page as is.', err);
       registry.delete(HL_NAME);
       this.doc.querySelectorAll('.ib-h').forEach((el) => el.classList.remove('ib-h'));

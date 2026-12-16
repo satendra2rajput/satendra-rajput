@@ -18,8 +18,8 @@ import { PackageManagerService } from '../../../core/services/package-manager.se
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
 
 /**
- * The 9 published @kudoengineer packages:
- * - slider (arrows, keyboard, mouse-drag, native swipe on touch) with live "1–3 of 9" counter + progress bar
+ * The published @serotask packages (angular-loader, angular-toaster, ngx-qr):
+ * - slider (arrows, keyboard, mouse-drag, native swipe on touch) with live "1–3 of 3" counter + progress bar
  * - copy-to-clipboard install command per card, plus "copy all"
  * - npm / pnpm / yarn switch (shared via PackageManagerService)
  */

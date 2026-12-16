@@ -21,6 +21,16 @@ html.ib-gate main,html.ib-gate .nav{visibility:hidden}
 .ib-cur.txt .ib-flag{transform:translate(-1px,calc(-100% - 2px));border-bottom-left-radius:0}
 .ib-cur.ptr .ib-flag{transform:translate(12px,17px);border-top-left-radius:0}
 
-.ib-skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));pointer-events:auto;padding:.5rem .95rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 .8rem/1 var(--body);cursor:pointer;box-shadow:var(--shadow);transition:opacity .4s,transform .4s var(--ease)}
+.ib-skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));pointer-events:auto;display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .6rem .55rem 1rem;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 .8rem/1 var(--body);cursor:pointer;box-shadow:var(--shadow);overflow:hidden;isolation:isolate;transition:opacity .4s,transform .4s var(--ease),background .2s,color .2s}
 .ib-skip:hover{background:var(--ink);color:var(--bg)}
+.ib-skip:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .ib-skip.gone{opacity:0;transform:translateY(8px);pointer-events:none}
+/* build progress of the first screen, filling the button from the left */
+.ib-skip-fill{position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--accent) 24%,transparent);transform:scaleX(var(--p,0));transform-origin:left center;transition:transform .35s var(--ease)}
+.ib-skip-key{padding:.18rem .42rem;border:1px solid currentColor;border-radius:6px;font:600 .62rem/1 var(--body);letter-spacing:.04em;opacity:.55}
+/* fast-forward: the button turns into a "working…" state; clicking once more shows everything instantly */
+.ib-skip.fast{background:var(--ink);color:var(--bg)}
+.ib-skip.fast .ib-skip-key{display:none}
+.ib-skip.fast .ib-skip-label{padding-right:.4rem;animation:ib-pulse .7s ease-in-out infinite alternate}
+@keyframes ib-pulse{from{opacity:1}to{opacity:.5}}
+@media (hover:none){.ib-skip-key{display:none}.ib-skip{padding-right:1rem}}

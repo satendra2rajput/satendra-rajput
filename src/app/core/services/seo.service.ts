@@ -3,7 +3,7 @@ import { Meta, Title } from '@angular/platform-browser';
 import { PROFILE, SITE_URL } from '../data/portfolio.data';
 import { PageSeo } from '../models/seo.models';
 
-const DEFAULT_IMAGE = '/assets/images/og-image.png';
+const DEFAULT_IMAGE = '/assets/images/og-image.jpg';
 const JSONLD_ID = 'seo-jsonld';
 
 /**
@@ -12,8 +12,7 @@ const JSONLD_ID = 'seo-jsonld';
  * is client-rendered here, so this only helps crawlers that execute JS (which
  * covers Googlebot) and anything reading the tags after render (social-share
  * unfurlers do not run JS, so they'll only ever see index.html's static
- * defaults — fine for the home page, but it's why a server-rendered or
- * prerendered build matters most for the blog post share cards).
+ * defaults — fine for a single-page portfolio like this one).
  */
 @Injectable({ providedIn: 'root' })
 export class SeoService {

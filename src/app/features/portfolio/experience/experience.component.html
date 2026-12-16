@@ -8,10 +8,12 @@
 
   <div class="bento">
     <!-- ================= Timeline (newest first) ================= -->
-    <article class="card c7" appReveal>
+    <article class="card c7 tlcard" appReveal>
       <h3>Timeline <span class="tagx personal">{{ currentCount }} current</span></h3>
 
-      <ul class="tl" appReveal>
+      <!-- fixed-height scroll box: the whole timeline stays reachable without making the card huge -->
+      <div class="tl-scroll" role="region" aria-label="Experience timeline, scrollable" tabindex="0" appReveal>
+      <ul class="tl">
         @for (row of rows; track row.org) {
           <li [class.now]="!row.to">
             <h4>
@@ -57,10 +59,24 @@
               <!-- single position, no nesting -->
               <p class="role">{{ row.role }}</p>
               <p>{{ row.text }}</p>
+              @if (row.modules?.length) {
+                <ul class="mods" aria-label="Serotask modules">
+                  @for (m of row.modules; track m.label) {
+                    <li>
+                      @if (m.href) {
+                        <a [href]="m.href" target="_blank" rel="noopener">{{ m.label }}<span aria-hidden="true"> ↗</span></a>
+                      } @else {
+                        <span>{{ m.label }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
             }
           </li>
         }
       </ul>
+      </div>
     </article>
 
     <!-- ================= 4.5+ years + Serotask preview ================= -->

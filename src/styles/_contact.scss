@@ -9,7 +9,9 @@
 .blue>*:not(.orb){position:relative;z-index:1}
 .blue__body{display:flex;align-items:center;justify-content:space-between;gap:clamp(1.5rem,4vw,3rem);flex-wrap:wrap}
 .blue__text{flex:1 1 320px;min-width:0}
-.blue__photo{flex:none;width:clamp(130px,16vw,210px);aspect-ratio:1;border-radius:50%;object-fit:cover;border:4px solid rgb(255 255 255 / .35);box-shadow:0 30px 60px -20px rgb(0 0 0 / .45);animation:bob 7s ease-in-out infinite}
+.blue__photo{flex:none;width:clamp(130px,16vw,210px);height:auto;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 25%;border:4px solid rgb(255 255 255 / .35);box-shadow:0 30px 60px -20px rgb(0 0 0 / .45);animation:bob 7s ease-in-out infinite}
+.foot__link{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px;transition:color .2s,text-decoration-color .2s}
+.foot__link:hover,.foot__link:focus-visible{color:var(--accent);text-decoration-color:currentColor}
 .foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem 2rem;padding:2rem 0 2.5rem;color:var(--muted);font-size:.9rem}
 
 

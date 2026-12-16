@@ -27,13 +27,17 @@
         </div>
       </div>
 
-      <img class="blue__photo" src="assets/images/sate-4.jpg" alt="Satendra Rajput" width="480" height="200"
-        loading="lazy" />
+      <img class="blue__photo" src="assets/images/sate-4.jpg" alt="Satendra Rajput" width="210" height="210"
+        loading="lazy" decoding="async" />
     </div>
   </article>
 
   <footer class="foot">
     <p>© {{ year }} {{ profile.name }}</p>
-    <p>Built with Angular &amp; SCSS</p>
+    <p>
+      Creator of
+      <a class="foot__link" [href]="profile.links.serotask" target="_blank" rel="noopener">Serotask</a>
+      · free online tools
+    </p>
   </footer>
 </section>

@@ -5,7 +5,7 @@ import { NavComponent } from './shared/components/nav/nav.component';
 
 /**
  * Shell: the nav stays mounted across every route (it owns its own scroll-shadow
- * and theme toggle); each page — home, blog list, a single post — renders into
+ * and theme toggle); each page (currently just the home page) renders into
  * the outlet below it. See app.routes.ts for what lives where.
  */
 @Component({

@@ -34,7 +34,11 @@ export class ThemeService {
   }
 
   toggle(): void {
-    const next: ThemeMode = this.isDark() ? 'light' : 'dark';
+    this.set(this.isDark() ? 'light' : 'dark');
+  }
+
+  /** Sets and remembers a theme (also used by the "Ask Satendra" assistant: "switch to dark mode"). */
+  set(next: ThemeMode): void {
     this.mode.set(next);
     try {
       localStorage.setItem(STORAGE_KEY, next);

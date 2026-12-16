@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { EXPERIENCE_CHIPS, SERO_SINCE, SERO_TILES, TIMELINE } from '../../../core/data/portfolio.data';
-import { TimelineEntry, TimelineRole } from '../../../core/models/portfolio.models';
+import { TimelineEntry, TimelineModule, TimelineRole } from '../../../core/models/portfolio.models';
 import { spanRoles } from '../../../core/utils/date.utils';
 import { CountUpDirective } from '../../../shared/directives/count-up.directive';
 import { RevealDirective } from '../../../shared/directives/reveal.directive';
@@ -21,6 +21,8 @@ interface TimelineRow {
   roles: TimelineRole[];
   role?: string;
   text?: string;
+  /** product modules shown as chips (single-position entries only) */
+  modules?: TimelineModule[];
 }
 
 function toRow(entry: TimelineEntry): TimelineRow {
@@ -30,7 +32,18 @@ function toRow(entry: TimelineEntry): TimelineRow {
     const { from, to } = spanRoles(entry.roles);
     return { org, kind, logo, tile, from, to, roles: entry.roles };
   }
-  return { org, kind, logo, tile, from: entry.from, to: entry.to, roles: [], role: entry.role, text: entry.text };
+  return {
+    org,
+    kind,
+    logo,
+    tile,
+    from: entry.from,
+    to: entry.to,
+    roles: [],
+    role: entry.role,
+    text: entry.text,
+    modules: entry.modules,
+  };
 }
 
 @Component({

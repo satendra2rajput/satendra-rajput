@@ -25,14 +25,17 @@
   <meta property="og:description"
     content="Banking & fintech web apps with Angular, Java & Spring Boot. Creator of Serotask.">
   <meta property="og:url" content="https://satendra2rajput.com/">
-  <meta property="og:image" content="https://satendra2rajput.com/assets/images/og-image.png">
+  <meta property="og:image" content="https://satendra2rajput.com/assets/images/og-image.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:alt" content="Satendra Rajput — Software Engineer (Angular + Java), next goal: Applied AI Engineer">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Satendra Rajput — Software Engineer (Angular + Java)">
   <meta name="twitter:description"
     content="Banking & fintech web apps with Angular, Java & Spring Boot. Creator of Serotask.">
-  <meta name="twitter:image" content="https://satendra2rajput.com/assets/images/og-image.png">
+  <meta name="twitter:image" content="https://satendra2rajput.com/assets/images/og-image.jpg">
+  <meta name="twitter:image:alt" content="Satendra Rajput — Software Engineer (Angular + Java), next goal: Applied AI Engineer">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -50,9 +53,15 @@
   <script>
     try {
       var h = document.documentElement;
-      if (location.pathname === '/' && window.CSS && CSS.highlights && window.Highlight && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // the welcome is shown once per browser tab: after "Yes" a reload goes straight to the page.
+      // ?intro=on shows it again, ?intro=off skips it (the Replay button in the dock uses the same flag).
+      var seen = false;
+      try { seen = sessionStorage.getItem('sr-welcome') === 'seen'; } catch (e) { }
+      if (/[?&]intro=on\b/.test(location.search)) seen = false;
+      if (/[?&]intro=off\b/.test(location.search)) seen = true;
+      if (!seen && location.pathname === '/' && window.CSS && CSS.highlights && window.Highlight && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         h.classList.add('ib-gate');
-        setTimeout(function () { h.classList.remove('ib-gate'); }, 6000);
+        window.__ibGate = setTimeout(function () { h.classList.remove('ib-gate'); }, 6000);
       }
     } catch (e) { }
   </script>

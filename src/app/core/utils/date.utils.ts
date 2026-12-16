@@ -16,12 +16,6 @@ export function formatPeriod(from: string, to?: string): string {
   return `${formatMonth(from)} – ${to ? formatMonth(to) : 'Present'}`;
 }
 
-/** '2026-11-05' -> '5 Nov 2026' — for blog post dates (day-level, unlike the month-only timeline). */
-export function formatFullDate(ymd: string): string {
-  const [y, m, d] = ymd.split('-').map(Number);
-  return `${d} ${MONTHS[m - 1]} ${y}`;
-}
-
 /** Inclusive month count (same way LinkedIn counts): Apr 2022 → Aug 2025 = 41 months. */
 export function monthsBetween(from: string, to?: string): number {
   const a = parse(from);
