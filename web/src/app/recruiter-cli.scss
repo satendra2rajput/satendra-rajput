@@ -1,0 +1,388 @@
+kbd {
+  font: 11px monospace;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 3px 5px;
+}
+.cliOpen {
+  gap: 10px;
+}
+.cliOpen ico {
+  color: var(--accent);
+}
+.console {
+  --accent: #ff996d;
+  --line: #ffffff1c;
+  --muted: #b0b3bb;
+  padding: 0;
+  background: #17191d;
+  color: #f7f7f8;
+  width: min(850px, 94vw);
+  max-height: 94dvh;
+  border: 1px solid #42444a;
+  border-radius: 21px;
+  text-align: left;
+  box-shadow: 0 22px 100px #0006;
+  overflow: auto;
+  font-size: 14px;
+  &::backdrop {
+    background: #11151cc2;
+    backdrop-filter: blur(8px);
+  }
+  button,
+  a {
+    color: inherit;
+  }
+  button:hover,
+  a:hover {
+    color: var(--accent);
+  }
+  button:focus-visible,
+  a:focus-visible {
+    outline-offset: -2px;
+  }
+}
+.bar,
+.facts,
+.facts > div,
+.identity,
+.prompt,
+.commandline,
+.keys,
+.hints,
+.actions,
+.brandCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bar {
+  padding: 15px 22px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+.mark,
+.exit,
+.download,
+.prompt button,
+.commandline button {
+  display: grid;
+  place-items: center;
+  background: #ffffff0a;
+  border: 1px solid var(--line);
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+.mark {
+  background: #ff88551c;
+  color: var(--accent);
+  border-color: #ff885533;
+}
+.path,
+.prompt,
+.commandline,
+.eyebrow {
+  font:
+    13px/1.5 ui-monospace,
+    monospace;
+}
+.path,
+.keys,
+.eyebrow,
+.identity,
+.brandCard,
+.console p {
+  color: var(--muted);
+}
+.download {
+  margin-left: auto;
+  display: flex;
+  width: auto;
+  padding: 0 12px;
+  font-size: 13px;
+  gap: 7px;
+}
+.workspace {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr);
+  height: min(554px, 76dvh);
+  min-height: 310px;
+}
+.side {
+  background: #121417;
+  border-right: 1px solid var(--line);
+  padding: 18px 12px;
+  overflow: auto;
+}
+.eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin: 4px 14px 14px;
+}
+.side button {
+  color: #c6c9cd;
+  padding: 10px 14px;
+  gap: 12px;
+  width: 100%;
+  border-radius: 9px;
+  margin-bottom: 3px;
+}
+.side button[aria-pressed='true'] {
+  color: var(--accent);
+  background: #ff88551a;
+}
+.terminalBody {
+  display: flex;
+  flex-direction: column;
+  padding: 0 26px;
+  min-width: 0;
+  min-height: 0;
+}
+.transcript {
+  flex: 1;
+  overflow: auto;
+  padding: 21px 3px;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+.transcript:focus-visible {
+  outline-offset: -2px;
+}
+.prompt {
+  gap: 8px;
+  font-size: 14px;
+  display: block;
+  line-height: 34px;
+}
+.prompt span {
+  color: #7bdfbd;
+}
+.prompt b {
+  color: var(--muted);
+}
+.prompt button {
+  float: right;
+}
+.notice {
+  font-size: 12px;
+  text-align: right;
+  color: #7bdfbd;
+}
+.identity {
+  gap: 17px;
+  margin: 20px 0;
+}
+.identity img {
+  background: #ff8a55;
+  border-radius: 50%;
+  object-fit: cover;
+  filter: saturate(0.75);
+}
+.identity h3 {
+  font-size: 27px;
+  color: white;
+  margin-bottom: 4px;
+}
+.facts {
+  gap: 20px;
+  font-size: 13px;
+}
+.facts > div {
+  gap: 7px;
+}
+.facts ico {
+  color: var(--accent);
+}
+.console p {
+  line-height: 1.65;
+  font-size: 15px;
+}
+.brandCard {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: linear-gradient(115deg, #202b26, #1d2123);
+  padding: 16px;
+  width: 100%;
+  font-size: 13px;
+  margin-top: 18px;
+  text-align: left;
+}
+.brandCard div img {
+  display: block;
+  filter: invert(1);
+  margin: 0 0 6px;
+}
+.brandCard ico {
+  margin-left: auto;
+}
+.resultRow {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+  line-height: 1.65;
+}
+.actions,
+.hints {
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 0;
+}
+.actions a,
+.hints button {
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 13px;
+  background: #ffffff0d;
+  color: #ffc3a8;
+  overflow-wrap: anywhere;
+}
+.commandline {
+  border: 1px solid #656568;
+  border-radius: 12px;
+  background: #101215;
+  padding: 9px 10px 9px 15px;
+  gap: 8px;
+}
+.commandline:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px #ff885516;
+}
+.commandline input {
+  flex: 1;
+  margin: 0;
+  padding: 4px 0;
+  min-width: 0;
+  outline: none;
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 14px;
+  color: #fff;
+}
+.commandline input::placeholder {
+  color: #a8abb2;
+}
+.commandline button {
+  background: var(--accent);
+  color: #131415;
+}
+.commandline button:hover {
+  background: white;
+  color: black;
+}
+.keys {
+  font-size: 12px;
+  gap: 6px;
+  padding: 13px 0 17px;
+}
+.keys kbd:not(:first-child) {
+  margin-left: 10px;
+}
+.keys button {
+  margin-left: auto;
+}
+@media (max-width: 800px) {
+  .cliOpen kbd {
+    display: none;
+  }
+  .workspace {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: min(630px, 79dvh);
+  }
+  .side {
+    display: flex;
+    gap: 4px;
+    padding: 8px;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  .side button {
+    width: auto;
+    flex-shrink: 0;
+    padding: 9px;
+    gap: 7px;
+    font-size: 13px;
+    margin: 0;
+  }
+  .eyebrow,
+  .path {
+    display: none;
+  }
+  .terminalBody {
+    padding: 0 14px;
+  }
+  .bar {
+    padding: 12px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .download {
+    padding: 0 8px;
+  }
+  .identity h3 {
+    font-size: 21px;
+  }
+  .identity {
+    gap: 12px;
+    margin: 14px 0;
+  }
+  .identity img {
+    width: 50px;
+    height: 50px;
+  }
+  .console p,
+  .identity,
+  .facts {
+    font-size: 13px;
+  }
+  .brandCard {
+    padding: 12px;
+    font-size: 12px;
+    gap: 9px;
+  }
+  .keys {
+    font-size: 0;
+    gap: 0;
+    padding: 6px 0;
+  }
+  .keys kbd,
+  .download b {
+    display: none;
+  }
+  .keys button {
+    font-size: 13px;
+    padding: 5px;
+  }
+  .commandline input {
+    font:
+      16px Manrope,
+      sans-serif;
+  }
+  .transcript {
+    padding: 10px 3px;
+  }
+  .hints {
+    flex-wrap: nowrap;
+    overflow: auto;
+  }
+}
+@media (max-width: 500px) {
+  .cliOpen {
+    font-size: 12px;
+    min-height: 46px;
+    padding: 0 12px;
+  }
+}
+@media (max-width: 360px) {
+  .cliOpen {
+    gap: 5px;
+    padding: 0 8px;
+  }
+  .cliOpen ico {
+    display: none;
+  }
+}

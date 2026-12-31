@@ -1,5 +1,3 @@
-node_modules
-dist
-.angular
-out-tsc
-.DS_Store
+.jdk/
+api/target/
+inquiries/

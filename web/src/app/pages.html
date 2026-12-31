@@ -1,0 +1,206 @@
+@if (path) {
+  <div class="pagehead">
+    <small>{{ service ? 'Services · Satendra Rajput' : 'Satendra Rajput' }}</small>
+    <h1>{{ page[1] }}<span>.</span></h1>
+    <p>{{ page[2] }}</p>
+    @if (service) {
+      <a class="btn primary" routerLink="/contact">Request a quote <ico name="arrow-up-right" /></a>
+    }
+  </div>
+}
+@if (service; as s) {
+  <section class="split">
+    <div>
+      <small>Scope</small>
+      <h2>Problems I can help solve</h2>
+      @for (line of s.problems; track line) {
+        <div class="bullet"><ico name="check" />{{ line }}</div>
+      }
+      <h3>Technologies</h3>
+      <p>{{ s.tech }}</p>
+    </div>
+    <article class="panel">
+      <ico [name]="s.icon" />
+      <h3>What you receive</h3>
+      <p>{{ s.deliver }}.</p>
+      <h3>{{ s.emerging ? 'Illustrative example' : 'Related experience' }}</h3>
+      <p>{{ s.example }}</p>
+      <a
+        class="text"
+        [routerLink]="s.emerging ? '/clients' : '/case-studies'"
+        [fragment]="s.emerging ? 'ai' : 'work'"
+        >{{ s.emerging ? 'See sample workflows' : 'Explore case studies' }} <ico name="arrow-right"
+      /></a>
+    </article>
+  </section>
+  <section class="split">
+    <div>
+      <small>Process</small>
+      <h2>How we’ll work</h2>
+      @if (s.slug === 'career-mentorship') {
+        <p>
+          Send your target role and a public profile. We’ll review one example together, practice an
+          interview question and agree on the next steps.
+        </p>
+      } @else {
+        <p>
+          First we reproduce the problem or map a user flow. Then we agree on a small milestone,
+          review the first version together and check the result against your acceptance criteria.
+        </p>
+      }
+      <h3>Engagement options</h3>
+      @for (m of s.options; track m) {
+        <p>{{ m }}</p>
+      }
+    </div>
+    <div>
+      <small>FAQ</small>
+      <details open>
+        <summary>{{ s.question }}<ico name="chevron-down" /></summary>
+        <p>{{ s.answer }}</p>
+      </details>
+      <details>
+        <summary>How do you quote the work?<ico name="chevron-down" /></summary>
+        <p>
+          I review your timeline, dependencies and expected outcome, then propose the scope and
+          price before starting.
+        </p>
+      </details>
+      <a class="text" routerLink="/contact">Discuss this service <ico name="arrow-right" /></a
+      ><a class="text" routerLink="/services">All services</a>
+    </div>
+  </section>
+}
+@if (!path || path === 'about') {
+  <section class="split">
+    <div>
+      <small>About me</small>
+      <h2>Banking systems by day. Browser tools after hours<span>.</span></h2>
+      <p>
+        I’m Satendra, a full-stack software engineer based in India. I build
+        Angular interfaces and Java services for loan applications and payments. I also created
+        Serotask, a collection of browser tools for people working with documents, images and code.
+      </p>
+      <a class="text" routerLink="/hiring">Explore my experience <ico name="arrow-right" /></a>
+    </div>
+    <div class="panel timeline">
+      <small>Career highlights</small>
+      <h3>Vastika Technologies</h3>
+      <p>
+        Dec 2025 – Present · Senior Software Engineer<br />Dealer onboarding, configurable loan
+        forms and an Angular 19 to 21 migration.
+      </p>
+      <h3>Redmil Business Mall</h3>
+      <p>
+        Apr 2022 – Nov 2025 · Angular Developer to Software Engineer<br />Micro-ATM devices, payment
+        dashboards and Spring Boot export services.
+      </p>
+    </div>
+  </section>
+  <section class="split">
+    <div>
+      <small>Community</small>
+      <h2>Let’s compare notes.</h2>
+      <p>
+        Connect on LinkedIn to discuss Angular architecture, Java integrations or your next
+        developer tool.
+      </p>
+      <a class="text" href="https://www.linkedin.com/in/satendra2rajput/"
+        >Connect on LinkedIn <ico name="arrow-up-right"
+      /></a>
+    </div>
+    <div>
+      <h3>Next direction · Applied AI Engineering</h3>
+      <p>
+        I’m learning how retrieval, vector search and language models can help people use documents.
+        I’m exploring Spring AI, LangChain4j and MCP server development through focused experiments.
+      </p>
+    </div>
+  </section>
+}
+@if (path === 'services') {
+  <section>
+    <small>For clients</small>
+    <h2>Technical services<span>.</span></h2>
+    <service-cards [count]="11" />
+    <a class="text" routerLink="/consultation">Request a consultation <ico name="arrow-right" /></a>
+  </section>
+}
+@if (path === 'services' || path === 'consultation') {
+  <section class="split">
+    <div>
+      <small>Working together</small>
+      <h2>Engagement options</h2>
+      <p>
+        I take on small freelance tasks on weekends only. Share one issue and your expected outcome so I can confirm scope and pricing.
+      </p>
+      <a class="text" routerLink="/contact">Request a quote <ico name="arrow-right" /></a>
+    </div>
+    <div>
+      @for (m of models; track m) {
+        <div class="bullet"><ico name="check" />{{ m }}</div>
+      }
+    </div>
+  </section>
+}
+@if (!path || path === 'open-source' || path === 'projects' || path === 'case-studies') {
+  <work-showcase [mode]="!path ? 'both' : path === 'open-source' ? 'packages' : 'projects'" />
+  @if (path === 'projects') {
+    <a class="text" routerLink="/case-studies"
+      >View technical case studies <ico name="arrow-right"
+    /></a>
+  }
+  @if (path === 'case-studies') {
+    <section class="split">
+      <div>
+        <small>Technical breakdown</small>
+        <h2>From a slow dashboard to faster updates</h2>
+      </div>
+      <div>
+        <p>
+          At Redmil, financial dashboards had to react to frequent API updates. I worked on the
+          Angular rendering path and used zoneless patterns and manual change detection to control
+          which views refreshed.
+        </p>
+        <p>
+          My résumé records a 35% reduction in UI latency. Reusable dashboard components also
+          reduced the effort to build new modules by 40%.
+        </p>
+      </div>
+    </section>
+  }
+}
+@if (path === 'contact') {
+  <contact-links />
+}
+@if (path === 'privacy') {
+  <section class="reading">
+    <h2>Contact and privacy</h2>
+    <p>
+      This static portfolio has no contact form. Email, mobile and WhatsApp links open your chosen
+      app. The site does not receive or store your messages.
+    </p>
+    <p>
+      Your theme preference stays in your browser. Hosting providers may log page requests. External
+      services such as WhatsApp, LinkedIn and GitHub apply their own privacy policies.
+    </p>
+    <a class="text" href="mailto:satendracaria@gmail.com"
+      >Request access, correction or deletion by email</a
+    >
+  </section>
+}
+@if (path === 'terms') {
+  <section class="reading">
+    <h2>Working agreements</h2>
+    <p>
+      An enquiry starts a discussion. We agree separately on deliverables, fees, timelines, rights
+      and confidentiality before paid work begins. Emerging AI pilots require a feasibility review.
+    </p>
+    <p>
+      Project illustrations use sample information. Employer and product names identify relevant
+      work. Their owners retain their respective rights. Libraries and external services have their
+      own licenses and terms.
+    </p>
+    <a class="text" routerLink="/contact">Ask about terms</a>
+  </section>
+}

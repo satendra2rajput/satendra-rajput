@@ -1,0 +1,229 @@
+<div class="page" [class.light]="!dark()" id="top">
+  <a class="skip" href="#main" (click)="$event.preventDefault(); main.focus()">Skip to content</a>
+  <header (keydown.escape)="menu.set(false); burger.focus()">
+    <nav class="wrap" aria-label="Main">
+      <a routerLink="/" class="brand" aria-label="Satendra Rajput home" (click)="menu.set(false)"
+        >SR<span>.</span></a
+      >
+      <div class="switch" role="group" aria-label="View portfolio for">
+        <a
+          routerLink="/clients"
+          [class.active]="audience === 'clients'"
+          [attr.aria-current]="audience === 'clients' ? 'page' : null"
+          (click)="menu.set(false)"
+          ><ico name="briefcase-business" />For Clients</a
+        >
+        <a
+          routerLink="/hiring"
+          [class.active]="hr"
+          [attr.aria-current]="hr ? 'page' : null"
+          (click)="menu.set(false)"
+          ><ico name="users" />For Recruiters</a
+        >
+      </div>
+      <div class="links" [class.open]="menu()" id="navigation">
+        @for (link of links; track link[1]) {
+          <a
+            [routerLink]="link[0]"
+            [fragment]="link[2]"
+            routerLinkActive="current"
+            [routerLinkActiveOptions]="{
+              paths: 'exact',
+              queryParams: 'ignored',
+              matrixParams: 'ignored',
+              fragment: 'exact',
+            }"
+            ariaCurrentWhenActive="page"
+            (click)="menu.set(false)"
+            >{{ link[1] }}</a
+          >
+        }
+      </div>
+      <div class="tools">
+        <button class="circle" (click)="toggle()" aria-label="Switch theme">
+          <ico [name]="dark() ? 'sun' : 'moon'" />
+        </button>
+        <a
+          class="btn primary"
+          [routerLink]="hr ? '/hiring' : '/contact'"
+          [fragment]="hr ? 'contact' : undefined"
+          (click)="menu.set(false)"
+          >{{ hr ? 'Hire Me' : client ? 'Discuss a Task' : 'Let’s talk' }}
+          <ico name="arrow-up-right"
+        /></a>
+        <button
+          #burger
+          class="circle burger"
+          aria-label="Menu"
+          aria-controls="navigation"
+          [attr.aria-expanded]="menu()"
+          (click)="toggleMenu()"
+        >
+          <ico [name]="menu() ? 'x' : 'menu'" />
+        </button>
+      </div>
+    </nav>
+  </header>
+  <main tabindex="-1" #main id="main">
+    @if (hr || home || client) {
+      <div class="sky">
+        <svg class="hero-waves" viewBox="0 0 1440 600" preserveAspectRatio="none" aria-hidden="true">
+          @for (curve of waves; track curve) {
+            <path [attr.d]="curve" pathLength="100" [style.animation-delay.s]="-$index * 0.42" />
+          }
+        </svg>
+        <div class="hero wrap">
+          <div class="intro">
+            <div class="available">
+              <b></b
+              >{{
+                hr
+                  ? 'Open to engineering roles'
+                  : home
+                    ? 'Open to software engineering roles'
+                    : 'Weekends only · Small freelance tasks'
+              }}
+            </div>
+            @if (hr) {
+              <div class="working-day">Last working day <strong>{{ p.lastWorkingDay }}</strong></div>
+            }
+            @if (client) {
+              <h1 class="client-title">
+                Your Technical Partner for Software Development, <em>AI-Assisted Solutions</em> &
+                Complex Problem Solving
+              </h1>
+              <p>
+                I take on small freelance tasks on Saturdays and Sundays only. I’m unavailable for full-time client engagements.
+              </p>
+              <div class="row buttons">
+                <a routerLink="/contact" class="btn primary"
+                  >Discuss a Task <ico name="arrow-up-right" /></a
+                ><a routerLink="/clients" fragment="services" class="btn glass"
+                  >View services <ico name="arrow-down"
+                /></a>
+              </div>
+            } @else {
+              <h1>{{ p.name }}<span>.</span></h1>
+              <h2 class="typing" [attr.aria-label]="role + ', ' + stack">
+                <strong aria-hidden="true">@for (letter of role; track $index) {<b [style.--at.ms]="320 + $index * 52">{{ letter }}</b>}</strong>
+                <em aria-hidden="true">@for (letter of stack; track $index) {<b [style.--at.ms]="540 + role.length * 52 + $index * 41">{{ letter }}</b>}</em>
+              </h2>
+              <p>
+                I build lending and payment platforms with Angular and Spring Boot. I also created
+                Serotask, a collection of 200+ browser tools.
+              </p>
+              <div class="row buttons">
+                <a class="btn primary" href="/resume.pdf" download
+                  >Download résumé <ico name="download" /></a
+                ><recruiter-cli [profile]="p" />
+              </div>
+            }
+            <a class="creator" href="https://serotask.com" target="_blank" rel="noopener"
+              >Creator of
+              <span class="sero"
+                ><img src="serotask-mark.svg" width="26" height="26" alt="" /><img
+                  class="wordmark"
+                  src="serotask-wordmark.svg"
+                  width="95"
+                  height="18"
+                  alt="Serotask"
+              /></span>
+              <ico name="arrow-up-right"
+            /></a>
+            <div class="row socials">
+              <a [href]="p.github" aria-label="GitHub"><img src="github.svg" alt="" /></a
+              ><a [href]="p.linkedin" aria-label="LinkedIn"><img src="linkedin.svg" alt="" /></a
+              ><a [href]="'mailto:' + p.email" aria-label="Email"><ico name="mail" /></a><i></i
+              ><ico name="map-pin" /> India · IST
+            </div>
+          </div>
+          <div class="scene">
+            <div class="orbit"><i></i></div>
+            <svg
+              class="rays"
+              viewBox="0 0 80 80"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="6"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M45 55L10 44M54 39L30 10M70 32L69 5" />
+            </svg>
+            <div class="crop">
+              <img
+                width="900"
+                height="916"
+                class="face"
+                src="satendra.webp"
+                alt="Satendra Rajput"
+                fetchpriority="high"
+              />
+            </div>
+            <a
+              class="aiBadge"
+              [routerLink]="hr ? '/hiring' : '/clients'"
+              [fragment]="hr ? 'learning' : 'ai'"
+              ><ico name="brain-circuit" />
+              <div>
+                Applied AI Engineer<small
+                  >Learning ·
+                  <strong class="cycle"
+                    ><span>LangChain4j</span><span>MCP Server</span><span>Spring AI</span></strong
+                  ></small
+                >
+              </div></a
+            >
+            @for (tech of ['angular', 'java', 'spring', 'typescript']; track tech) {
+              <div class="float" [class]="tech"><img [src]="tech + '.svg'" [alt]="tech" /></div>
+            }
+          </div>
+        </div>
+      </div>
+      @if (hr) {
+        <div class="wrap stats">
+          @for (
+            s of [
+              ['briefcase-business', p.experience, 'Years of experience'],
+              ['landmark', '3', 'Banking platforms'],
+              ['boxes', '200+', 'Tools on Serotask'],
+              ['code-xml', '2', 'SaaS products'],
+              ['git-branch', p.openSourcePackages.toString(), 'Open-source packages'],
+            ];
+            track s[2]
+          ) {
+            <div>
+              <ico [name]="s[0]" />
+              <div>
+                <strong>{{ s[1] }}</strong>{{ s[2] }}
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="wrap stack">
+          <small>Core stack</small>
+          @for (t of ['Angular', 'TypeScript', 'Java', 'Spring', 'MySQL', 'Docker']; track t) {
+            <div>
+              <img [src]="t.toLowerCase() + '.svg'" alt="" />{{
+                t === 'Spring' ? 'Spring Boot' : t
+              }}
+            </div>
+          }
+        </div>
+      }
+    }
+    <div class="wrap"><router-outlet /></div>
+    @if (hr || client || home) {
+      <div class="wrap"><contact-links /></div>
+    }
+  </main>
+  <footer class="wrap">
+    © 2026 {{ p.name }} <a routerLink="/about">About</a>
+    <a routerLink="/contact">Contact</a> <a routerLink="/services">Services</a
+    ><a routerLink="/case-studies">Case studies</a><a [href]="p.github">GitHub</a
+    ><a [href]="p.linkedin">LinkedIn</a><a routerLink="/privacy">Privacy</a
+    ><a routerLink="/terms">Terms</a
+    ><button (click)="main.focus(); top()">Top <ico name="arrow-up" /></button>
+  </footer>
+</div>
