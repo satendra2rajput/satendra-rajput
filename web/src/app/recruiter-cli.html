@@ -1,0 +1,136 @@
+<button
+  class="btn glass cliOpen"
+  aria-haspopup="dialog"
+  aria-keyshortcuts="Control+k Meta+k"
+  (click)="open()"
+>
+  <ico name="terminal" />Recruiter CLI <kbd>Ctrl K</kbd>
+</button>
+<dialog
+  #popup
+  class="console"
+  aria-labelledby="consoleTitle"
+  (click)="$event.target === popup && popup.close()"
+>
+  <div class="shell">
+    <div class="bar">
+      <div class="mark"><ico name="terminal" /></div>
+      <strong id="consoleTitle">Recruiter CLI</strong><span class="path">/ satendra-rajput</span>
+      <a
+        href="/resume.pdf"
+        download="Satendra-Rajput.pdf"
+        class="download"
+        aria-label="Download résumé"
+        ><ico name="download" /><b>Résumé</b></a
+      >
+      <button class="exit" aria-label="Close recruiter CLI" (click)="popup.close()">
+        <ico name="x" />
+      </button>
+    </div>
+    <div class="workspace">
+      <div class="side" role="group" aria-label="Quick commands">
+        <div class="eyebrow">Commands</div>
+        @for (cmd of commands; track cmd[0]) {
+          <button [attr.aria-pressed]="query().toLowerCase() === cmd[0]" (click)="run(cmd[0])">
+            @if (cmd[0] === 'serotask') {
+              <img src="serotask-mark.svg" width="18" height="18" alt="" />
+            } @else {
+              <ico [name]="cmd[2]" />
+            }
+            {{ cmd[1] }}
+          </button>
+        }
+      </div>
+      <div class="terminalBody">
+        <div class="transcript" #log tabindex="0" aria-label="Command output" role="region">
+          <div class="prompt">
+            <span>satendra</span> <b>~ $</b> {{ query() }}
+            <button (click)="copy()" aria-label="Copy result" title="Copy result">
+              <ico [name]="status() === 'Copied' ? 'check' : 'copy'" />
+            </button>
+          </div>
+          <div role="status" class="notice">{{ status() }}</div>
+          <div class="answerText" aria-live="polite">
+            @if (['about', 'whoami'].includes(query().toLowerCase())) {
+              <div class="identity">
+                <img src="satendra.webp" alt="" width="65" height="65" />
+                <div>
+                  <h3>{{ profile().name }}</h3>
+                  Senior Software Engineer
+                </div>
+              </div>
+              <div class="facts">
+                <div><ico name="map-pin" />India · IST</div>
+                <div><ico name="briefcase-business" />{{ profile().experience }} years</div>
+              </div>
+              <p>I build lending and payment applications with Angular, Java and Spring Boot.</p>
+              <button class="brandCard" (click)="run('serotask')">
+                <img src="serotask-mark.svg" width="34" height="34" alt="" />
+                <div>
+                  <img src="serotask-wordmark.svg" width="106" height="20" alt="Serotask" />Creator
+                  · 200+ browser tools
+                </div>
+                <ico name="arrow-right" />
+              </button>
+            } @else {
+              @if (['serotask', 'npm'].includes(query().toLowerCase())) {
+                <div class="brandCard">
+                  <img src="serotask-mark.svg" width="34" height="34" alt="" />
+                  <div>
+                    <img src="serotask-wordmark.svg" width="116" height="22" alt="Serotask" />
+                  </div>
+                </div>
+              }
+              @for (row of result().answer.split('\n'); track $index) {
+                <div class="resultRow">{{ row }}</div>
+              }
+              <div class="actions">
+                @for (link of result().links; track link[1]) {
+                  <a
+                    [href]="link[1]"
+                    [attr.download]="link[1] === '/resume.pdf' ? 'Satendra-Rajput.pdf' : null"
+                    target="_blank"
+                    rel="noopener"
+                    >{{ link[0] }}<ico name="arrow-up-right"
+                  /></a>
+                }
+              </div>
+            }
+          </div>
+        </div>
+        @if (matches().length) {
+          <div class="hints">
+            @for (h of matches(); track h) {
+              <button (click)="run(h)">{{ h }}</button>
+            }
+          </div>
+        }
+        <div class="commandline">
+          <span>❯</span
+          ><input
+            #line
+            aria-label="Portfolio command"
+            placeholder="Type a command or search…"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="90"
+            [value]="draft()"
+            (input)="draft.set(line.value)"
+            (keydown.enter)="$event.preventDefault(); run(line.value)"
+            (keydown.tab)="complete($event)"
+            (keydown.arrowup)="$event.preventDefault(); recall(-1)"
+            (keydown.arrowdown)="$event.preventDefault(); recall(1)"
+          />
+          <button type="button" (click)="run(line.value)" aria-label="Run command">
+            <ico name="arrow-right" />
+          </button>
+        </div>
+        <div class="keys">
+          <kbd>↑ ↓</kbd> History <kbd>Tab</kbd> Complete <kbd>Esc</kbd> Close
+          <button (click)="run('clear')">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>
